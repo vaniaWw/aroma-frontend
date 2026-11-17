@@ -1,16 +1,13 @@
-﻿/**
- * chat.js â€“ Aroma Bakery AI Inventory Assistant
- * Menghubungkan tampilan chat ke API Langflow lokal.
+/**
+ * chat.js – Aroma Bakery AI Inventory Assistant
+ * Menghubungkan tampilan chat ke Langflow lewat /api/chat (Vercel).
  * Pengaturan (URL, key, dll.) ada di config.js.
  */
 
 const CFG = window.AROMA_CONFIG || {};
-const PROMPT_COMPONENT_ID = CFG.PROMPT_COMPONENT_ID || "";
 const STOK_CSV_PATH       = CFG.STOK_CSV_PATH       || "stok_aroma.txt";
 const TIMEOUT_MS          = CFG.TIMEOUT_MS          || 60000;
 
-// ID Prompt masih placeholder? Kalau ya, data stok dikirim lewat isi pesan.
-const PROMPT_ID_VALID = PROMPT_COMPONENT_ID && !/X{3,}/i.test(PROMPT_COMPONENT_ID);
 
 /* ------------------------------------------------------------------ */
 /*  DOM References                                                      */
@@ -44,7 +41,7 @@ function appendMessage(role, content) {
 
   const bubble = document.createElement("div");
   bubble.classList.add("bubble");
-  // Pesan user selalu teks biasa â†’ tidak bisa menyisipkan HTML/script.
+  // Pesan user selalu teks biasa → tidak bisa menyisipkan HTML/script.
   if (role === "user") bubble.textContent = content;
   else bubble.innerHTML = content;
 
@@ -85,7 +82,7 @@ function scrollToBottom() {
 
 function setStatus(online) {
   if (statusDot)  statusDot.style.background = online ? "#22c55e" : "#dc2626";
-  if (statusText) statusText.textContent     = online ? "Online"  : "Offline â€“ Langflow tidak terhubung";
+  if (statusText) statusText.textContent     = online ? "Online"  : "Offline – Langflow tidak terhubung";
 }
 
 function formatBotText(raw) {
@@ -151,20 +148,12 @@ async function callLangflow(userMessage) {
 
   const dataStok = await loadStokData();
 
-  const body = { output_type: "chat", input_type: "chat" };
-
-  if (PROMPT_ID_VALID) {
-    // Cara asli: isi variabel data_stok di node Prompt Langflow.
-    body.input_value = userMessage;
-    body.tweaks = { [PROMPT_COMPONENT_ID]: { data_stok: dataStok } };
-  } else {
-    // Cadangan: ID Prompt belum diisi â†’ sertakan data stok di dalam pesan.
-    body.input_value =
-      "DATA STOK (kolom: Tanggal | Cabang | Nama Roti | Dikirim | Terjual | Sisa). " +
-      "Jika tanggal tidak disebut, pakai tanggal terbaru.\n" +
-      dataStok +
-      "\n\nPERTANYAAN: " + userMessage;
-  }
+  // Data stok disertakan di dalam pesan; server (api/chat.js) yang meneruskan ke Langflow.
+  const input_value =
+    "DATA STOK (kolom: Tanggal | Cabang | Nama Roti | Dikirim | Terjual | Sisa). " +
+    "Jika tanggal tidak disebut, pakai tanggal terbaru.\n" +
+    dataStok +
+    "\n\nPERTANYAAN: " + userMessage;
 
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
@@ -174,7 +163,7 @@ async function callLangflow(userMessage) {
     response = await fetch("/api/chat", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ body }),
+      body: JSON.stringify({ input_value }),
       signal: controller.signal
     });
   } finally {
@@ -234,7 +223,7 @@ async function sendMessage() {
     removeTyping();
     appendMessage(
       "bot",
-      `âš ï¸ Gagal menghubungi server AI.<br><small style="opacity:.7">${escapeHtml(friendlyError(err))}</small>`
+      `⚠️ Gagal menghubungi server AI.<br><small style="opacity:.7">${escapeHtml(friendlyError(err))}</small>`
     );
     setStatus(false);
     console.error("[Langflow Error]", err);
@@ -281,11 +270,9 @@ window.addEventListener("DOMContentLoaded", () => {
       if (chatMessages.children.length > 0) return;
       appendMessage(
         "bot",
-        "ðŸ‘‹ Halo! Saya <strong>Aroma AI</strong>, asisten inventaris pintar Aroma Bakery.<br>" +
-          "Tanyakan apa saja tentang stok roti, rekomendasi restok, atau laporan cabang. ðŸž"
+        "👋 Halo! Saya <strong>Aroma AI</strong>, asisten inventaris pintar Aroma Bakery.<br>" +
+          "Tanyakan apa saja tentang stok roti, rekomendasi restok, atau laporan cabang. 🍞"
       );
     }, 600);
   }
 });
-
-
