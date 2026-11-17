@@ -1,0 +1,166 @@
+Kategori,Nama Menu,Harga
+Roti,Roti Sosis Pedas,10150
+Roti,Roti Kelapa,7250
+Roti,Roti Coklat Kismis,8700
+Roti,Roti Bks Pres Kelapa Mini,12000
+Roti,Roti Bks Pres Coklat Mini,12000
+Roti,Roti Bks Coklat Keju Mini,14400
+Roti,Roti Mexico Cokklat,6600
+Roti,Roti Bungkus Manis,12000
+Roti,Roti Kacang Hijau,7975
+Roti,Roti Abon Roll Sapi,10875
+Roti,Roti Kelapa Coklat,8700
+Roti,Roti Gunung Ceres,7975
+Roti,Roti Tawar Biasa,21750
+Roti,Roti Tawar Gandum Mini,21750
+Roti,Roti Sobek Coklat,21750
+Roti,Roti Sobek Kelapa,21750
+Roti,Roti Sobek Kacang Merah,21750
+Roti,Roti Sobek Kacang Hijau,21750
+Roti,Roti Sobek Coklat Keju,21750
+Roti,Roti Kepang Ceres Kacang,14500
+Roti,Roti Kepang Ceres Keju,14500
+Roti,Roti Manis,18850
+Roti,Roti Bungkus Coklat Keju,29000
+Roti,Roti Hot Sosis,10150
+Roti,Roti Ayam Cabe Hijau,10150
+Roti,Roti Ayam Kare,10150
+Roti,Roti Coklat Zebra,8700
+Roti,Roti Fla Keju Bluberry,9425
+Roti,Roti Keju Manis (Longchese),10150
+Roti,Roti Keju Ceres,9425
+Roti,Banana Bread,36250
+Roti,Croissant,8700
+Roti,Roti Sosis Panjang,10150
+Roti,Roti Jagung Kelapa,7975
+Roti,Roti Kacang Merah,7975
+Roti,Roti Mexico Coklat Kacang,10150
+Roti,Roti Pisang Coklat,8700
+Roti,Roti Pisang Keju,9425
+Roti,Roti Coklat Keju,8700
+Roti,Roti Sosis Abon Ayam,10875
+Roti,Roti Sosis Abon Sapi,10875
+Roti,Tawar Kulit Mini,12000
+Roti,Roti Tawar Kupas Besar,26100
+Roti,Roti Abon Ayam,10875
+Roti,Roti Abon Sapi,10875
+Roti,Roti Tawar Kulit,20400
+Roti,Roti Abon Roll Ayam,10875
+Roti,Roti Bks Pres Kcng Hijau Mini,12000
+Roti,Roti Fla Keju,9425
+Roti,Roti Boneka Isi Coklat,7975
+Roti,Roti Gunung Keju,7975
+Roti,Roti Bks Keju Mini,16800
+Roti,Roti Bks Press Pisang Coklat Mini,12000
+Roti,Roti Fla Keju Blueberry,7800
+Roti,Roti Mexico Coklat Pandan,8700
+Roti,Roti Bks Press Pisang Keju Mini,12000
+Roti,Roti Pisang Kelapa,7800
+Roti,Roti Sosis Bunga,7800
+Roti,Roti Kelapa Keju Kismis,7800
+Roti,Roti Coklat Wijen,3000
+Cake,Blondi Pisang Spesial Besar,60000
+Cake,Blondi Pisang Spesial Sedang,33600
+Cake,Tart Chocolate Besar,81600
+Cake,Tart Chocolate Sedang,68400
+Cake,Red Velvet Ovale,81600
+Cake,Black Forest Chocolate Sedang,128400
+Cake,Kenari Cake Pandan,37200
+Cake,Kenari Cake Mocca,37200
+Cake,Chiffon Cake Ceres,39600
+Cake,Brownies Panggang Persegi,63600
+Cake,Bfr Ganache Chocolate Coat Sedang,128400
+Cake,Lapis Legit Coklat Mini,39600
+Cake,Chiffon Cake Kacang,38400
+Cake,Chiffon Cake Ceres Kacang,39600
+Cake,Chiffon Cake Ceres Keju,40800
+Cake,Fruit Cake,36000
+Cake,Blondi Pisang Mini,24000
+Cake,Black Forest Chocolate Besar,18000
+Cake,Red Velvet Sedang,150000
+Cake,Rainbow Cake Mini,30000
+Cake,BFR Original Mini,42000
+Cake,Lapis Legit Gulung Mini,6000
+Cake,Bfr Ganache Chocolate Mold Sedang,128400
+Cake,Bolu Brownies,34800
+Cake,Bolu Gulung Chiffon,34800
+Cake,Cup Cake,13200
+Cake,Lapis Legit Coklat Besar,84000
+Cake,Bika Setengah,32400
+Cake,Lapis Legit Setengah,44400
+Cake,Choco Moist,32400
+Cake,Bfr Ganache Chocolate Coat Mini,54000
+Cake,Bfr Ganache Chocolate Coat Besar,180000
+Cake,Caramel Sedang,33600
+Cake,Tart Carakter Sedang,84000
+Cake,Caramel Mini,27600
+Cake,Tart Carakter Besar,120000
+Cake,Tart Slice,48000
+Cake,Bika Ambon Mini,28800
+Cake,Bika Ambon Pandan Mini,28800
+Cake,Bolu Gulung Capucino Glaze Sedang,34800
+Cake,Bfr Original Besar,180000
+Cake,Lapis Legit Gulung Sedang,36000
+Cake,Bolu Buah Sedang,37200
+Cake,Red Velvet Mini,50400
+Cake,Red Velvet Slice,36000
+Cake,Red Velvet Besar,204000
+Bolu,Brownies Panggang Panjang,51600
+Bolu,Bika Ambon Original Petak,67840
+Bolu,Chiffon Cake Ceres Kacang,39600
+Bolu,Chiffon Cake Ceres Keju,40800
+Bolu,Fruit Cake,38400
+Bolu,Brownies Panggang Petak,67840
+Bolu,Bolu Pisang Spesial Petak,64000
+Bolu,Bolu Pisang Spesial Sedang,35840
+Bolu,Bolu Pisang Spesial Mini,25600
+Bolu,Lapis Legit Mini,42240
+Bolu,Brownies Panggang Panjang,55040
+Bolu,Brownies Potong,55040
+Bolu,Black Brownies Sedang,44800
+Bolu,Chiffon Bulat Ceres,42240
+Bolu,Cotton Cake,42240
+Bolu,Bolu Gulung Black Roll,70400
+Bolu,Bolu Gulung Special Glaze,70400
+Bolu,Bolu Gulung Mocha Ceres,70400
+Bolu,Bolu Gulung Special Nenas,70400
+Bolu,Bolu Gulung Pelangi,70400
+Bolu,Chiffon Petak Original,32000
+Bolu,Chiffon Petak Ceres,35840
+Bolu,Bolu Pelangi,35840
+Bolu,Bolu Zebra,35840
+Bolu,Bolu Caramel,42240
+Bolu,Bolu Kopi,35840
+Bolu,Lapis Legit Petak,93440
+Bolu,Caramel,57600
+Bolu,Lapis Legit Gulung Besar,70400
+Bolu,Bika Ambon Pandan Petak,67840
+Bolu,Lapis Aroma,38400
+Donut,Donut Isi Coklat,5400
+Donut,Donat Bomboloni,29000
+Donut,Donat Goreng Panir,10150
+Donut,Donut Ceres,4200
+Donut,Donat Glaze Mini Paket,40600
+Donut,Donut Sate,7975
+Aneka Tart & Bfr,Bfr 20 X 20 Cm (Petak),147200
+Aneka Tart & Bfr,Bfr 25 X 25 Cm (Petak),198400
+Aneka Tart & Bfr,Bfr 15 Cm (Bulat),108800
+Aneka Tart & Bfr,Blackforest Panjang,70400
+Aneka Tart & Bfr,Bfr 20 Cm (Bulat),140800
+Aneka Tart & Bfr,Bfr 25 Cm (Bulat),192000
+Aneka Tart & Bfr,Tart 20 X 20 Cm (Petak),74240
+Aneka Tart & Bfr,Tart 25 X 25 Cm (Petak),96000
+Aneka Tart & Bfr,Tart 25 Cm (Bulat),89600
+Aneka Tart & Bfr,Tart 15 Cm Cup,57600
+Aneka Tart & Bfr,Mini Tart Cake 6Rb,7680
+Aneka Tart & Bfr,Rainbow Cake 20 X 20 Cm (Petak),128000
+Aneka Tart & Bfr,Rainbow Cake Mini (Petak),32000
+Aneka Tart & Bfr,Red Velvet 20 X 20 Cm (Petak),160000
+Aneka Tart & Bfr,Red Velvet 25 X 25 Cm (Petak),217600
+Aneka Tart & Bfr,Mini Cup Cake,14080
+Snack,Bagelan Toples,32000
+Snack,Snack Campur 1 Harga 15000,19200
+Selai,Aneka Selai Rasa,12800
+Selai,Srikaya Cup Kecil,14080
+Pendamping,Pia Kacang,33280
+Pendamping,Pie Mangkok,20480

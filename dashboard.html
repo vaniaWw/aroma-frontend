@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI Dashboard – Aroma Bakery</title>
+  <script>
+    (function(){
+      var t = localStorage.getItem('theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+      document.documentElement.setAttribute('data-theme', t);
+      document.documentElement.setAttribute('data-bs-theme', t);
+    })();
+  </script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<nav class="navbar">
+  <div class="container d-flex justify-content-between">
+    <a class="navbar-brand" href="index.html"><i class="bi bi-arrow-left me-2"></i>Aroma <span>Bakery</span></a>
+    <div class="d-flex align-items-center gap-2">
+      <span class="tag mb-0"><i class="bi bi-shield-lock me-1"></i>Admin</span>
+      <button id="themeBtn" class="theme-btn" aria-label="Ganti tema"></button>
+    </div>
+  </div>
+</nav>
+
+<main class="container py-5">
+  <div class="mb-5">
+    <span class="eyebrow">Aroma AI</span>
+    <h1 class="sec-title">Inventory Dashboard</h1>
+    <p class="sec-sub">Pantau stok tiap cabang dan tanya asisten AI soal restok.</p>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-12 col-xl-6 d-flex flex-column gap-4">
+
+      <div class="dcard">
+        <span class="dlabel" id="ringkasanLabel">Ringkasan stok</span>
+        <div class="row g-3">
+          <div class="col-6 col-sm-4"><div class="stat-badge"><div class="stat-number" data-stat="cabang">0</div><div class="stat-label">Total Cabang</div></div></div>
+          <div class="col-6 col-sm-4"><div class="stat-badge"><div class="stat-number" data-stat="produk">0</div><div class="stat-label">Produk Terdaftar</div></div></div>
+          <div class="col-6 col-sm-4"><div class="stat-badge danger"><div class="stat-number" data-stat="habis">0</div><div class="stat-label">Stok Habis</div></div></div>
+          <div class="col-6 col-sm-4"><div class="stat-badge danger"><div class="stat-number" data-stat="kritis">0</div><div class="stat-label">Stok Kritis (&lt;10)</div></div></div>
+          <div class="col-6 col-sm-4"><div class="stat-badge"><div class="stat-number" data-stat="unit">0</div><div class="stat-label">Total Unit</div></div></div>
+          <div class="col-6 col-sm-4"><div class="stat-badge"><div class="stat-number" data-stat="maxstok">0</div><div class="stat-label">Stok Tertinggi</div></div></div>
+        </div>
+      </div>
+
+      <div class="dcard">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+          <span class="dlabel mb-0">Tabel stok</span>
+          <div class="dfilters">
+            <select id="filterTanggal" class="form-select fsel" aria-label="Pilih tanggal"></select>
+            <select id="filterCabang" class="form-select fsel" aria-label="Pilih cabang"><option value="all">Semua Cabang</option></select>
+          </div>
+        </div>
+        <div class="inv-table-wrap">
+          <table class="inv-table">
+            <thead><tr><th>Tanggal</th><th>Cabang</th><th>Produk</th><th style="text-align:right">Kirim</th><th style="text-align:right">Terjual</th><th style="text-align:right">Sisa</th></tr></thead>
+            <tbody id="inventoryBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="col-12 col-xl-6">
+      <div class="chat-wrapper">
+        <div class="chat-header">
+          <div class="avatar"><i class="bi bi-stars"></i></div>
+          <div class="info">
+            <div class="name">Aroma AI Assistant</div>
+            <div class="status">
+              <span id="statusDot" style="display:inline-block;width:7px;height:7px;border-radius:50%;background:#22c55e;margin-right:5px"></span><span id="statusText">Online</span>
+            </div>
+          </div>
+          <button class="btn btn-sm ms-auto" onclick="clearChat()" title="Hapus chat"><i class="bi bi-trash"></i></button>
+        </div>
+
+        <div class="quick-prompts">
+          <button class="chip" data-prompt="Stok apa yang habis sekarang?">Stok habis?</button>
+          <button class="chip" data-prompt="Produk mana yang perlu segera direstok?">Perlu restok?</button>
+          <button class="chip" data-prompt="Berikan laporan stok Cabang Ayahanda">Ayahanda</button>
+          <button class="chip" data-prompt="Berikan laporan stok Cabang Sei Batanghari">Sei Batanghari</button>
+          <button class="chip" data-prompt="Berikan laporan stok Cabang Krakatau">Krakatau</button>
+          <button class="chip" data-prompt="Bandingkan stok semua cabang">Bandingkan cabang</button>
+        </div>
+
+        <div class="chat-messages" id="chatMessages" aria-live="polite"></div>
+
+        <div class="chat-input-area">
+          <textarea id="chatInput" rows="1" placeholder="Tanya soal stok..." aria-label="Input pesan"></textarea>
+          <button id="sendBtn" aria-label="Kirim"><i class="bi bi-arrow-up"></i></button>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+<!-- Dark mode -->
+<script>
+  const root = document.documentElement, themeBtn = document.getElementById('themeBtn');
+  function paint(t, save) {
+    root.setAttribute('data-theme', t);
+    root.setAttribute('data-bs-theme', t);
+    themeBtn.innerHTML = t === 'dark' ? '<i class="bi bi-sun"></i>' : '<i class="bi bi-moon-stars"></i>';
+    if (save) localStorage.setItem('theme', t);
+  }
+  paint(root.getAttribute('data-theme'), false);
+  themeBtn.addEventListener('click', () =>
+    paint(root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark', true));
+</script>
+
+<!-- Pengaturan -->
+<script src="config.js"></script>
+
+<!-- Data stok -->
+<script>
+  const NAMA_FILE_CSV = (window.AROMA_CONFIG && window.AROMA_CONFIG.STOK_CSV_PATH) || "stok_aroma.txt";
+  const BULAN = ["Jan","Feb","Mar","Apr","Mei","Jun","Jul","Agu","Sep","Okt","Nov","Des"];
+
+  let _inventory = null;
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s ?? "").replace(/[&<>"']/g, c =>
+    ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+  function fmtTanggal(iso) {
+    const [y, m, d] = iso.split("-");
+    return `${+d} ${BULAN[+m - 1]} ${y}`;
+  }
+
+  async function loadInventoryFromCSV() {
+    if (_inventory) return _inventory;
+    try {
+      const res = await fetch(NAMA_FILE_CSV);
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      const text = await res.text();
+      const rows = text.trim().split(/\r?\n/).map(r => r.trim()).filter(Boolean);
+
+      _inventory = rows.slice(1).map(r => {
+        const [tanggal, cabang, produk, dikirim, terjual, stok] = r.split(",").map(s => s.trim());
+        return { tanggal, cabang, produk, dikirim: +dikirim, terjual: +terjual, stok: +stok };
+      }).filter(r => r.tanggal && r.cabang && r.produk && !Number.isNaN(r.stok));
+
+      return _inventory;
+    } catch (err) {
+      console.error(err);
+      return null;
+    }
+  }
+
+  function stockClass(s) {
+    if (s === 0) return ["stock-zero", "Habis"];
+    if (s < 10)  return ["stock-low", "Kritis"];
+    return ["stock-ok", "Aman"];
+  }
+
+  function setStats(rows) {
+    const set = (id, v) => { const el = document.querySelector(`[data-stat="${id}"]`); if (el) el.textContent = v; };
+    set("cabang",  new Set(rows.map(r => r.cabang)).size);
+    set("produk",  new Set(rows.map(r => r.produk)).size);
+    set("habis",   rows.filter(r => r.stok === 0).length);
+    set("kritis",  rows.filter(r => r.stok > 0 && r.stok < 10).length);
+    set("unit",    rows.reduce((s, r) => s + r.stok, 0));
+    set("maxstok", rows.length ? Math.max(...rows.map(r => r.stok)) : 0);
+  }
+
+  function showMessage(html, isError) {
+    $("inventoryBody").innerHTML =
+      `<tr><td colspan="6" style="text-align:center;padding:1rem;${isError ? "color:var(--bad);" : ""}">${html}</td></tr>`;
+  }
+
+  // Isi pilihan cabang hanya dari cabang yang punya data di tanggal terpilih
+  function fillCabang(tanggal, keep) {
+    const cabs = [...new Set(_inventory.filter(r => r.tanggal === tanggal).map(r => r.cabang))].sort();
+    $("filterCabang").innerHTML = '<option value="all">Semua Cabang</option>' +
+      cabs.map(c => `<option value="${esc(c)}">Cabang ${esc(c)}</option>`).join("");
+    $("filterCabang").value = cabs.includes(keep) ? keep : "all";
+  }
+
+  function render() {
+    const tanggal = $("filterTanggal").value;
+    const cabang  = $("filterCabang").value;
+
+    const rows = _inventory
+      .filter(r => r.tanggal === tanggal)
+      .filter(r => cabang === "all" || r.cabang === cabang)
+      .sort((a, b) => a.stok - b.stok);           // yang paling mendesak (stok kecil) di atas
+
+    $("ringkasanLabel").textContent =
+      `Ringkasan stok · ${fmtTanggal(tanggal)} · ${cabang === "all" ? "Semua cabang" : "Cabang " + cabang}`;
+    setStats(rows);
+
+    if (rows.length === 0) {
+      showMessage("Tidak ada data untuk pilihan ini.");
+      return;
+    }
+
+    $("inventoryBody").innerHTML = rows.map(r => {
+      const [cls, label] = stockClass(r.stok);
+      return `<tr>
+        <td>${esc(r.tanggal)}</td>
+        <td>${esc(r.cabang)}</td>
+        <td>${esc(r.produk)}</td>
+        <td style="text-align:right">${r.dikirim}</td>
+        <td style="text-align:right">${r.terjual}</td>
+        <td class="${cls}" style="text-align:right">${r.stok} <span style="font-size:.7rem">(${label})</span></td>
+      </tr>`;
+    }).join("");
+  }
+
+  (async () => {
+    showMessage("Memuat data...");
+    const data = await loadInventoryFromCSV();
+
+    if (!data || data.length === 0) {
+      setStats([]);
+      showMessage(
+        `Gagal memuat <b>${esc(NAMA_FILE_CSV)}</b>.<br>` +
+        `<small>Buka lewat server lokal (misalnya <code>python -m http.server</code>), bukan dengan klik dua kali file HTML.</small>`,
+        true
+      );
+      return;
+    }
+
+    const tanggalList = [...new Set(data.map(r => r.tanggal))].sort().reverse();   // terbaru di atas
+    $("filterTanggal").innerHTML = tanggalList
+      .map((t, i) => `<option value="${esc(t)}">${fmtTanggal(t)}${i === 0 ? " (terbaru)" : ""}</option>`).join("");
+
+    fillCabang(tanggalList[0], "all");
+    render();
+  })();
+
+  $("filterTanggal").addEventListener("change", function () {
+    fillCabang(this.value, $("filterCabang").value);
+    render();
+  });
+  $("filterCabang").addEventListener("change", render);
+
+  function clearChat() {
+    const msgs = $("chatMessages");
+    if (!msgs) return;
+    msgs.innerHTML = "";
+    setTimeout(() => {
+      const msg = document.createElement("div");
+      msg.classList.add("msg", "bot");
+      const bubble = document.createElement("div");
+      bubble.classList.add("bubble");
+      bubble.textContent = "Riwayat chat dihapus. Ada yang bisa saya bantu?";
+      const time = document.createElement("span");
+      time.classList.add("msg-time");
+      time.textContent = new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
+      msg.appendChild(bubble);
+      msg.appendChild(time);
+      msgs.appendChild(msg);
+    }, 300);
+  }
+</script>
+
+<script src="chat.js"></script>
+</body>
+</html>
