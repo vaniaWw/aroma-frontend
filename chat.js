@@ -1,6 +1,6 @@
 /**
  * chat.js – Aroma Bakery AI Inventory Assistant
- * Menghubungkan tampilan chat ke Langflow lewat /api/chat (Vercel).
+ * Menghubungkan tampilan chat ke /api/chat (Vercel Function -> Gemini).
  * Pengaturan (URL, key, dll.) ada di config.js.
  */
 
@@ -82,7 +82,7 @@ function scrollToBottom() {
 
 function setStatus(online) {
   if (statusDot)  statusDot.style.background = online ? "#22c55e" : "#dc2626";
-  if (statusText) statusText.textContent     = online ? "Online"  : "Offline – Langflow tidak terhubung";
+  if (statusText) statusText.textContent     = online ? "Online"  : "Offline – server AI tidak terhubung";
 }
 
 function formatBotText(raw) {
@@ -148,13 +148,6 @@ async function callLangflow(userMessage) {
 
   const dataStok = await loadStokData();
 
-  // Data stok disertakan di dalam pesan; server (api/chat.js) yang meneruskan ke Langflow.
-  const input_value =
-    "DATA STOK (kolom: Tanggal | Cabang | Nama Roti | Dikirim | Terjual | Sisa). " +
-    "Jika tanggal tidak disebut, pakai tanggal terbaru.\n" +
-    dataStok +
-    "\n\nPERTANYAAN: " + userMessage;
-
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
 
@@ -163,7 +156,7 @@ async function callLangflow(userMessage) {
     response = await fetch("/api/chat", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ input_value }),
+      body: JSON.stringify({ question: userMessage, stock: dataStok }),
       signal: controller.signal
     });
   } finally {
@@ -171,19 +164,13 @@ async function callLangflow(userMessage) {
   }
 
   if (!response.ok) {
-    const errText = await response.text();
-    throw new Error(`HTTP ${response.status}: ${errText.slice(0, 300)}`);
+    let msg = "";
+    try { msg = (await response.json()).error || ""; } catch { /* abaikan */ }
+    throw new Error(msg || `HTTP ${response.status}`);
   }
 
   const data = await response.json();
-  const out  = data?.outputs?.[0]?.outputs?.[0];
-
-  return (
-    out?.results?.message?.text ||
-    out?.messages?.[0]?.message ||
-    out?.artifacts?.message ||
-    "Maaf, saya tidak mendapat respons yang valid dari server."
-  );
+  return data?.text || "Maaf, saya tidak mendapat respons yang valid dari server.";
 }
 
 function friendlyError(err) {
