@@ -91,8 +91,6 @@ footer{background:var(--dark);color:#a8a29e;padding:4rem 0 2rem;text-align:cente
 footer .big{font-size:clamp(2.5rem,10vw,6.5rem);font-weight:800;letter-spacing:-.05em;color:#fff;line-height:1}
 footer .big span{color:var(--accent)}
 footer a{color:#fff}
-.fab-ai{position:fixed;right:20px;bottom:20px;z-index:1050;display:inline-flex;align-items:center;gap:.5rem;background:var(--accent);color:#fff;text-decoration:none;font-weight:700;font-size:.9rem;padding:.85rem 1.4rem;border-radius:99px;box-shadow:0 10px 30px rgba(194,86,27,.35);transition:var(--t)}
-.fab-ai:hover{color:#fff;transform:translateY(-3px)}
 
 /* ===== DASHBOARD ===== */
 .tag{display:inline-block;background:var(--accent-soft);color:var(--accent);font-size:.72rem;font-weight:700;border-radius:99px;padding:.2rem .75rem;margin-bottom:.7rem}
@@ -145,7 +143,7 @@ select.fsel{width:auto;border:1px solid var(--line);border-radius:99px;font-size
 #sendBtn:hover{transform:scale(1.07)}
 #sendBtn:disabled{opacity:.4;transform:none}
 
-@media(max-width:768px){.hero{padding:2.5rem 0}.hero-img img{height:340px}.sec{padding:3.5rem 0}.chat-wrapper{height:540px}.fab-ai span{display:none}}
+@media(max-width:768px){.hero{padding:2.5rem 0}.hero-img img{height:340px}.sec{padding:3.5rem 0}.chat-wrapper{height:540px}}
 
 /* ===== PERBAIKAN DASHBOARD ===== */
 .dfilters{display:flex;gap:.5rem;flex-wrap:wrap}
