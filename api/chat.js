@@ -30,7 +30,7 @@ export default async function handler(req, res) {
   // Data stok + pertanyaan digabung jadi satu pesan, sama seperti saat dites lokal.
   const input_value =
     "DATA STOK (kolom: Tanggal | Cabang | Nama Roti | Dikirim | Terjual | Sisa). " +
-    "Jika tanggal tidak disebut, pakai tanggal terbaru.\n" +
+    "Jika tanggal tidak disebut, untuk setiap cabang pakai tanggal data terbaru milik cabang itu (lihat baris TANGGAL DATA TERBARU PER CABANG di bawah tabel), dan sebutkan tanggal yang kamu pakai di jawaban.\n" +
     stock +
     "\n\nPERTANYAAN: " + question;
 

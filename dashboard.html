@@ -21,7 +21,7 @@
   <div class="container d-flex justify-content-between">
     <a class="navbar-brand" href="index.html"><i class="bi bi-arrow-left me-2"></i>Aroma <span>Bakery</span></a>
     <div class="d-flex align-items-center gap-2">
-      <span class="tag mb-0"><i class="bi bi-shield-lock me-1"></i>Admin</span>
+      <span class="tag mb-0"><i class="bi bi-eye me-1"></i>Mode Demo</span>
       <button id="themeBtn" class="theme-btn" aria-label="Ganti tema"></button>
     </div>
   </div>
@@ -31,7 +31,11 @@
   <div class="mb-5">
     <span class="eyebrow">Aroma AI</span>
     <h1 class="sec-title">Inventory Dashboard</h1>
-    <p class="sec-sub">Pantau stok tiap cabang dan tanya asisten AI soal restok.</p>
+    <p class="sec-sub">Pantau stok tiap cabang, lihat saran aksi, dan tanya asisten AI soal restok.</p>
+    <div class="demo-note" role="note">
+      <i class="bi bi-info-circle"></i>
+      <span>Halaman ini memakai <b>data simulasi</b> buatan tim. Login admin dan data real-time dari kasir direncanakan di tahap pengembangan berikutnya.</span>
+    </div>
   </div>
 
   <div class="row g-4">
@@ -44,9 +48,18 @@
           <div class="col-6 col-sm-4"><div class="stat-badge"><div class="stat-number" data-stat="produk">0</div><div class="stat-label">Produk Terdaftar</div></div></div>
           <div class="col-6 col-sm-4"><div class="stat-badge danger"><div class="stat-number" data-stat="habis">0</div><div class="stat-label">Stok Habis</div></div></div>
           <div class="col-6 col-sm-4"><div class="stat-badge danger"><div class="stat-number" data-stat="kritis">0</div><div class="stat-label">Stok Kritis (&lt;10)</div></div></div>
-          <div class="col-6 col-sm-4"><div class="stat-badge"><div class="stat-number" data-stat="unit">0</div><div class="stat-label">Total Unit</div></div></div>
+          <div class="col-6 col-sm-4"><div class="stat-badge"><div class="stat-number" data-stat="unit">0</div><div class="stat-label">Total Sisa (unit)</div></div></div>
           <div class="col-6 col-sm-4"><div class="stat-badge"><div class="stat-number" data-stat="maxstok">0</div><div class="stat-label">Stok Tertinggi</div></div></div>
         </div>
+      </div>
+
+      <div class="dcard" id="aksiCard">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+          <span class="dlabel mb-0" id="aksiLabel">Saran aksi</span>
+          <button id="aksiCopy" class="mini-btn" type="button" aria-label="Salin saran aksi"><i class="bi bi-clipboard me-1"></i><span>Salin</span></button>
+        </div>
+        <div id="aksiBody"></div>
+        <p class="aksi-foot">Dihitung dengan aturan sederhana dari data stok (kritis &lt; 10, target aman 15, diskon bila sisa ≥ 40% dari kiriman). Keputusan akhir tetap di tangan manajer.</p>
       </div>
 
       <div class="dcard">
@@ -59,7 +72,7 @@
         </div>
         <div class="inv-table-wrap">
           <table class="inv-table">
-            <thead><tr><th>Tanggal</th><th>Cabang</th><th>Produk</th><th style="text-align:right">Kirim</th><th style="text-align:right">Terjual</th><th style="text-align:right">Sisa</th></tr></thead>
+            <thead><tr><th>Cabang</th><th>Produk</th><th style="text-align:right">Kirim</th><th style="text-align:right">Terjual</th><th style="text-align:right">Sisa</th></tr></thead>
             <tbody id="inventoryBody"></tbody>
           </table>
         </div>
@@ -67,7 +80,7 @@
 
     </div>
 
-    <div class="col-12 col-xl-6">
+    <div class="col-12 col-xl-6 chat-sticky">
       <div class="chat-wrapper">
         <div class="chat-header">
           <div class="avatar"><i class="bi bi-stars"></i></div>
@@ -80,13 +93,10 @@
           <button class="btn btn-sm ms-auto" onclick="clearChat()" title="Hapus chat"><i class="bi bi-trash"></i></button>
         </div>
 
-        <div class="quick-prompts">
+        <div class="quick-prompts" id="quickPrompts">
           <button class="chip" data-prompt="Stok apa yang habis sekarang?">Stok habis?</button>
           <button class="chip" data-prompt="Produk mana yang perlu segera direstok?">Perlu restok?</button>
-          <button class="chip" data-prompt="Berikan laporan stok Cabang Ayahanda">Ayahanda</button>
-          <button class="chip" data-prompt="Berikan laporan stok Cabang Sei Batanghari">Sei Batanghari</button>
-          <button class="chip" data-prompt="Berikan laporan stok Cabang Krakatau">Krakatau</button>
-          <button class="chip" data-prompt="Bandingkan stok semua cabang">Bandingkan cabang</button>
+          <button class="chip" id="chipCompare" data-prompt="Bandingkan stok semua cabang">Bandingkan cabang</button>
         </div>
 
         <div class="chat-messages" id="chatMessages" aria-live="polite"></div>
@@ -156,7 +166,7 @@
 
   function stockClass(s) {
     if (s === 0) return ["stock-zero", "Habis"];
-    if (s < 10)  return ["stock-low", "Kritis"];
+    if (s < STOK_KRITIS)  return ["stock-low", "Kritis"];
     return ["stock-ok", "Aman"];
   }
 
@@ -165,14 +175,14 @@
     set("cabang",  new Set(rows.map(r => r.cabang)).size);
     set("produk",  new Set(rows.map(r => r.produk)).size);
     set("habis",   rows.filter(r => r.stok === 0).length);
-    set("kritis",  rows.filter(r => r.stok > 0 && r.stok < 10).length);
+    set("kritis",  rows.filter(r => r.stok > 0 && r.stok < STOK_KRITIS).length);
     set("unit",    rows.reduce((s, r) => s + r.stok, 0));
     set("maxstok", rows.length ? Math.max(...rows.map(r => r.stok)) : 0);
   }
 
   function showMessage(html, isError) {
     $("inventoryBody").innerHTML =
-      `<tr><td colspan="6" style="text-align:center;padding:1rem;${isError ? "color:var(--bad);" : ""}">${html}</td></tr>`;
+      `<tr><td colspan="5" style="text-align:center;padding:1rem;${isError ? "color:var(--bad);" : ""}">${html}</td></tr>`;
   }
 
   // Isi pilihan cabang hanya dari cabang yang punya data di tanggal terpilih
@@ -181,6 +191,114 @@
     $("filterCabang").innerHTML = '<option value="all">Semua Cabang</option>' +
       cabs.map(c => `<option value="${esc(c)}">Cabang ${esc(c)}</option>`).join("");
     $("filterCabang").value = cabs.includes(keep) ? keep : "all";
+  }
+
+  // ===== Saran aksi: aturan sederhana & transparan (bukan AI) =====
+  const STOK_KRITIS = 10;        // di bawah ini = kritis (sama dengan kartu "Stok Kritis")
+  const STOK_AMAN = 15;          // target stok minimal per produk di tiap cabang
+  const DISKON_MIN_PERSEN = 40;  // sisa >= 40% dari kiriman -> kandidat diskon sore
+  const MAKS_SARAN = 3;          // tampilkan paling banyak 3 saran per kelompok
+  let _aksiText = "";
+
+  function hitungSaran(rows) {
+    const perProduk = {};
+    rows.forEach(r => (perProduk[r.produk] = perProduk[r.produk] || []).push(r));
+
+    const oper = [], dipakai = new Set();
+    Object.entries(perProduk).forEach(([produk, daftar]) => {
+      const butuh = daftar.filter(r => r.stok < STOK_KRITIS).sort((a, b) => a.stok - b.stok);
+      const donor = daftar.filter(r => r.stok > STOK_AMAN).sort((a, b) => b.stok - a.stok)
+                          .map(r => ({ r, lebih: r.stok - STOK_AMAN }));
+      butuh.forEach(n => {
+        let kurang = STOK_AMAN - n.stok;
+        donor.forEach(d => {
+          if (kurang <= 0 || d.lebih <= 0) return;
+          const qty = Math.min(kurang, d.lebih);
+          oper.push({ produk, dari: d.r, ke: n, qty });
+          d.lebih -= qty; kurang -= qty; dipakai.add(d.r);
+        });
+      });
+    });
+    oper.sort((a, b) => a.ke.stok - b.ke.stok || b.qty - a.qty);
+
+    const diskon = rows
+      .filter(r => r.dikirim > 0 && r.stok >= STOK_KRITIS && !dipakai.has(r) &&
+                   (r.stok / r.dikirim) * 100 >= DISKON_MIN_PERSEN)
+      .map(r => ({ r, persen: Math.round((r.stok / r.dikirim) * 100) }))
+      .sort((a, b) => b.persen - a.persen || b.r.stok - a.r.stok);
+
+    return { oper, diskon };
+  }
+
+  function renderAksi(tanggal) {
+    const rows = _inventory.filter(r => r.tanggal === tanggal);   // semua cabang di tanggal itu
+    const { oper, diskon } = hitungSaran(rows);
+    const o = oper.slice(0, MAKS_SARAN), d = diskon.slice(0, MAKS_SARAN);
+    $("aksiLabel").textContent = `Saran aksi · ${fmtTanggal(tanggal)}`;
+
+    const kondisi = s => s === 0 ? "habis" : `sisa ${s}`;
+    const bagian = (judul, ikon, kelas, items, lebih) => items.length === 0 ? "" :
+      `<div class="aksi-title">${judul}</div>` + items.join("") +
+      (lebih > 0 ? `<div class="aksi-more">+${lebih} saran lain</div>` : "");
+
+    const htmlOper = o.map(x => `
+      <div class="aksi-item">
+        <span class="aksi-ic oper"><i class="bi bi-arrow-left-right"></i></span>
+        <div>Pindahkan <b>${x.qty}</b> ${esc(x.produk)} dari <b>${esc(x.dari.cabang)}</b> ke <b>${esc(x.ke.cabang)}</b>
+          <span class="aksi-meta">${esc(x.ke.cabang)} ${kondisi(x.ke.stok)} · ${esc(x.dari.cabang)} sisa ${x.dari.stok}</span></div>
+      </div>`);
+    const htmlDiskon = d.map(x => `
+      <div class="aksi-item">
+        <span class="aksi-ic diskon"><i class="bi bi-tag"></i></span>
+        <div>Diskon sore: <b>${esc(x.r.produk)}</b> di <b>${esc(x.r.cabang)}</b>
+          <span class="aksi-meta">Sisa ${x.r.stok} dari ${x.r.dikirim} dikirim (${x.persen}%)</span></div>
+      </div>`);
+
+    const body = bagian("Oper stok antar cabang", "", "", htmlOper, oper.length - o.length) +
+                 bagian("Diskon sore", "", "", htmlDiskon, diskon.length - d.length);
+    $("aksiBody").innerHTML = body ||
+      '<div class="aksi-empty"><i class="bi bi-check-circle me-1"></i>Tidak ada saran: stok antar cabang tampak seimbang.</div>';
+
+    // teks untuk disalin (mis. ditempel ke WhatsApp)
+    const baris = [`Saran aksi stok – ${fmtTanggal(tanggal)}`];
+    if (o.length) {
+      baris.push("", "OPER STOK");
+      o.forEach(x => baris.push(`• Pindahkan ${x.qty} ${x.produk} dari ${x.dari.cabang} ke ${x.ke.cabang}`));
+    }
+    if (d.length) {
+      baris.push("", "DISKON SORE");
+      d.forEach(x => baris.push(`• ${x.r.produk} – ${x.r.cabang} (sisa ${x.r.stok} dari ${x.r.dikirim})`));
+    }
+    _aksiText = (o.length || d.length) ? baris.join("\n") : "";
+    $("aksiCopy").disabled = !_aksiText;
+  }
+
+  $("aksiCopy").addEventListener("click", async () => {
+    if (!_aksiText) return;
+    try {
+      await navigator.clipboard.writeText(_aksiText);
+    } catch (e) {
+      const ta = document.createElement("textarea");           // cadangan untuk browser lama
+      ta.value = _aksiText; document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); } catch (e2) { /* abaikan */ }
+      ta.remove();
+    }
+    const label = $("aksiCopy").querySelector("span");
+    label.textContent = "Tersalin";
+    setTimeout(() => { label.textContent = "Salin"; }, 1600);
+  });
+
+  // Chip cabang dibuat dari data, jadi ikut otomatis kalau ada cabang baru
+  function buildBranchChips(cabs) {
+    const box = $("quickPrompts"), before = $("chipCompare");
+    if (!box || !before) return;
+    cabs.forEach(c => {
+      const b = document.createElement("button");
+      b.className = "chip";
+      b.dataset.prompt = "Berikan laporan stok Cabang " + c;
+      b.textContent = c;
+      box.insertBefore(b, before);
+    });
   }
 
   function render() {
@@ -195,6 +313,7 @@
     $("ringkasanLabel").textContent =
       `Ringkasan stok · ${fmtTanggal(tanggal)} · ${cabang === "all" ? "Semua cabang" : "Cabang " + cabang}`;
     setStats(rows);
+    renderAksi(tanggal);
 
     if (rows.length === 0) {
       showMessage("Tidak ada data untuk pilihan ini.");
@@ -204,7 +323,6 @@
     $("inventoryBody").innerHTML = rows.map(r => {
       const [cls, label] = stockClass(r.stok);
       return `<tr>
-        <td>${esc(r.tanggal)}</td>
         <td>${esc(r.cabang)}</td>
         <td>${esc(r.produk)}</td>
         <td style="text-align:right">${r.dikirim}</td>
@@ -234,6 +352,7 @@
 
     fillCabang(tanggalList[0], "all");
     render();
+    buildBranchChips([...new Set(data.map(r => r.cabang))].sort());
   })();
 
   $("filterTanggal").addEventListener("change", function () {

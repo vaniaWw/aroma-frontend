@@ -131,7 +131,14 @@ async function loadStokData() {
       return idx === 0 ? line + "\n" + sep : line;
     });
 
-    _stokCache = tableLines.join("\n");
+    // Tanggal terbaru per cabang: supaya "hari ini" untuk tiap cabang memakai data cabang itu sendiri
+    const latest = {};
+    parsed.slice(1).forEach(([tgl, cab]) => {
+      if (tgl && cab && (!latest[cab] || tgl > latest[cab])) latest[cab] = tgl;
+    });
+    const info = Object.entries(latest).sort().map(([c, t]) => `${c} = ${t}`).join("; ");
+
+    _stokCache = tableLines.join("\n") + "\n\nTANGGAL DATA TERBARU PER CABANG: " + info;
     return _stokCache;
   } catch (err) {
     console.warn("[StokLoader]", err.message);
@@ -187,6 +194,7 @@ function friendlyError(err) {
 /*  Send Message Handler                                                */
 /* ------------------------------------------------------------------ */
 let isSending = false;
+let lastQuestion = "";
 
 async function sendMessage() {
   if (!chatInput || isSending) return;
@@ -194,6 +202,7 @@ async function sendMessage() {
   if (!text) return;
 
   isSending = true;
+  lastQuestion = text;
   appendMessage("user", text);
   chatInput.value = "";
   chatInput.style.height = "auto";
@@ -210,7 +219,8 @@ async function sendMessage() {
     removeTyping();
     appendMessage(
       "bot",
-      `⚠️ Gagal menghubungi server AI.<br><small style="opacity:.7">${escapeHtml(friendlyError(err))}</small>`
+      `⚠️ Gagal menghubungi server AI.<br><small style="opacity:.7">${escapeHtml(friendlyError(err))}</small>` +
+        `<br><button type="button" class="retry-btn"><i class="bi bi-arrow-clockwise me-1"></i>Coba lagi</button>`
     );
     setStatus(false);
     console.error("[Langflow Error]", err);
@@ -242,13 +252,21 @@ if (chatInput) {
   });
 }
 
-document.querySelectorAll(".chip").forEach((chip) => {
-  chip.addEventListener("click", () => {
-    if (!chatInput) return;
+// Satu listener untuk semua chip (termasuk chip cabang yang dibuat otomatis) dan tombol "Coba lagi"
+document.addEventListener("click", (e) => {
+  const chip = e.target.closest(".chip");
+  if (chip && chatInput && chip.dataset.prompt) {
     chatInput.value = chip.dataset.prompt;
     chatInput.dispatchEvent(new Event("input"));
     sendMessage();
-  });
+    return;
+  }
+  const retry = e.target.closest(".retry-btn");
+  if (retry && chatInput && lastQuestion && !isSending) {
+    retry.disabled = true;
+    chatInput.value = lastQuestion;
+    sendMessage();
+  }
 });
 
 window.addEventListener("DOMContentLoaded", () => {
