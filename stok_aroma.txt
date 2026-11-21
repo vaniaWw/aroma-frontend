@@ -1,4 +1,130 @@
 Tanggal,Cabang,Nama Roti,Dikirim,Terjual,Sisa
+2026-10-06,Halat,Roti Cokelat,50,9,41
+2026-10-06,Halat,Roti Keju,30,20,10
+2026-10-06,Halat,Roti Abon Sapi,20,17,3
+2026-10-06,Halat,Roti Sosis,15,15,0
+2026-10-06,Halat,Roti Kopi,40,20,20
+2026-10-06,Halat,Bolu Gulung Nanas,15,7,8
+2026-10-06,Halat,Bika Ambon,20,7,13
+2026-10-06,Karya,Roti Cokelat,35,17,18
+2026-10-06,Karya,Roti Keju,15,11,4
+2026-10-06,Karya,Roti Abon Sapi,30,8,22
+2026-10-06,Karya,Roti Sosis,25,11,14
+2026-10-06,Karya,Roti Kopi,60,12,48
+2026-10-06,Karya,Bolu Gulung Nanas,20,10,10
+2026-10-06,Karya,Bika Ambon,15,11,4
+2026-10-06,Krakatau,Roti Cokelat,40,15,25
+2026-10-06,Krakatau,Roti Keju,30,15,15
+2026-10-06,Krakatau,Roti Abon Sapi,25,18,7
+2026-10-06,Krakatau,Roti Sosis,15,13,2
+2026-10-06,Krakatau,Roti Kopi,30,17,13
+2026-10-06,Krakatau,Bolu Gulung Nanas,15,15,0
+2026-10-06,Krakatau,Bika Ambon,20,14,6
+2026-10-07,Halat,Roti Cokelat,40,10,30
+2026-10-07,Halat,Roti Keju,25,17,8
+2026-10-07,Halat,Roti Abon Sapi,25,19,6
+2026-10-07,Halat,Roti Sosis,20,20,0
+2026-10-07,Halat,Roti Kopi,45,16,29
+2026-10-07,Halat,Bolu Gulung Nanas,15,7,8
+2026-10-07,Halat,Bika Ambon,25,9,16
+2026-10-07,Karya,Roti Cokelat,30,15,15
+2026-10-07,Karya,Roti Keju,20,13,7
+2026-10-07,Karya,Roti Abon Sapi,45,16,29
+2026-10-07,Karya,Roti Sosis,20,9,11
+2026-10-07,Karya,Roti Kopi,50,12,38
+2026-10-07,Karya,Bolu Gulung Nanas,15,6,9
+2026-10-07,Karya,Bika Ambon,15,11,4
+2026-10-07,Krakatau,Roti Cokelat,45,12,33
+2026-10-07,Krakatau,Roti Keju,35,16,19
+2026-10-07,Krakatau,Roti Abon Sapi,25,18,7
+2026-10-07,Krakatau,Roti Sosis,20,14,6
+2026-10-07,Krakatau,Roti Kopi,30,14,16
+2026-10-07,Krakatau,Bolu Gulung Nanas,15,15,0
+2026-10-07,Krakatau,Bika Ambon,20,13,7
+2026-10-08,Halat,Roti Cokelat,50,15,35
+2026-10-08,Halat,Roti Keju,30,18,12
+2026-10-08,Halat,Roti Abon Sapi,20,17,3
+2026-10-08,Halat,Roti Sosis,15,15,0
+2026-10-08,Halat,Roti Kopi,40,19,21
+2026-10-08,Halat,Bolu Gulung Nanas,10,5,5
+2026-10-08,Halat,Bika Ambon,25,12,13
+2026-10-08,Karya,Roti Cokelat,30,14,16
+2026-10-08,Karya,Roti Keju,20,15,5
+2026-10-08,Karya,Roti Abon Sapi,40,11,29
+2026-10-08,Karya,Roti Sosis,25,13,12
+2026-10-08,Karya,Roti Kopi,65,17,48
+2026-10-08,Karya,Bolu Gulung Nanas,20,11,9
+2026-10-08,Karya,Bika Ambon,15,10,5
+2026-10-08,Krakatau,Roti Cokelat,35,12,23
+2026-10-08,Krakatau,Roti Keju,30,11,19
+2026-10-08,Krakatau,Roti Abon Sapi,20,15,5
+2026-10-08,Krakatau,Roti Sosis,15,11,4
+2026-10-08,Krakatau,Roti Kopi,35,21,14
+2026-10-08,Krakatau,Bolu Gulung Nanas,15,15,0
+2026-10-08,Krakatau,Bika Ambon,20,12,8
+2026-10-09,Halat,Roti Cokelat,45,13,32
+2026-10-09,Halat,Roti Keju,30,17,13
+2026-10-09,Halat,Roti Abon Sapi,25,19,6
+2026-10-09,Halat,Roti Sosis,20,20,0
+2026-10-09,Halat,Roti Kopi,35,15,20
+2026-10-09,Halat,Bolu Gulung Nanas,10,3,7
+2026-10-09,Halat,Bika Ambon,20,6,14
+2026-10-09,Karya,Roti Cokelat,35,17,18
+2026-10-09,Karya,Roti Keju,20,14,6
+2026-10-09,Karya,Roti Abon Sapi,45,9,36
+2026-10-09,Karya,Roti Sosis,25,14,11
+2026-10-09,Karya,Roti Kopi,55,12,43
+2026-10-09,Karya,Bolu Gulung Nanas,15,7,8
+2026-10-09,Karya,Bika Ambon,10,8,2
+2026-10-09,Krakatau,Roti Cokelat,45,13,32
+2026-10-09,Krakatau,Roti Keju,35,17,18
+2026-10-09,Krakatau,Roti Abon Sapi,25,19,6
+2026-10-09,Krakatau,Roti Sosis,15,12,3
+2026-10-09,Krakatau,Roti Kopi,30,18,12
+2026-10-09,Krakatau,Bolu Gulung Nanas,15,14,1
+2026-10-09,Krakatau,Bika Ambon,20,12,8
+2026-10-10,Halat,Roti Cokelat,50,14,36
+2026-10-10,Halat,Roti Keju,30,23,7
+2026-10-10,Halat,Roti Abon Sapi,25,25,0
+2026-10-10,Halat,Roti Sosis,25,25,0
+2026-10-10,Halat,Roti Kopi,45,22,23
+2026-10-10,Halat,Bolu Gulung Nanas,15,7,8
+2026-10-10,Halat,Bika Ambon,25,11,14
+2026-10-10,Karya,Roti Cokelat,30,15,15
+2026-10-10,Karya,Roti Keju,20,17,3
+2026-10-10,Karya,Roti Abon Sapi,45,16,29
+2026-10-10,Karya,Roti Sosis,25,13,12
+2026-10-10,Karya,Roti Kopi,55,14,41
+2026-10-10,Karya,Bolu Gulung Nanas,20,13,7
+2026-10-10,Karya,Bika Ambon,20,18,2
+2026-10-10,Krakatau,Roti Cokelat,55,29,26
+2026-10-10,Krakatau,Roti Keju,30,16,14
+2026-10-10,Krakatau,Roti Abon Sapi,20,16,4
+2026-10-10,Krakatau,Roti Sosis,25,21,4
+2026-10-10,Krakatau,Roti Kopi,45,30,15
+2026-10-10,Krakatau,Bolu Gulung Nanas,15,15,0
+2026-10-10,Krakatau,Bika Ambon,25,18,7
+2026-10-11,Halat,Roti Cokelat,65,17,48
+2026-10-11,Halat,Roti Keju,30,23,7
+2026-10-11,Halat,Roti Abon Sapi,25,25,0
+2026-10-11,Halat,Roti Sosis,20,20,0
+2026-10-11,Halat,Roti Kopi,45,22,23
+2026-10-11,Halat,Bolu Gulung Nanas,15,7,8
+2026-10-11,Halat,Bika Ambon,25,15,10
+2026-10-11,Karya,Roti Cokelat,30,18,12
+2026-10-11,Karya,Roti Keju,25,23,2
+2026-10-11,Karya,Roti Abon Sapi,50,18,32
+2026-10-11,Karya,Roti Sosis,25,16,9
+2026-10-11,Karya,Roti Kopi,70,22,48
+2026-10-11,Karya,Bolu Gulung Nanas,15,8,7
+2026-10-11,Karya,Bika Ambon,20,17,3
+2026-10-11,Krakatau,Roti Cokelat,45,20,25
+2026-10-11,Krakatau,Roti Keju,35,19,16
+2026-10-11,Krakatau,Roti Abon Sapi,25,22,3
+2026-10-11,Krakatau,Roti Sosis,20,18,2
+2026-10-11,Krakatau,Roti Kopi,40,28,12
+2026-10-11,Krakatau,Bolu Gulung Nanas,20,20,0
+2026-10-11,Krakatau,Bika Ambon,20,13,7
 2026-10-12,Halat,Roti Cokelat,45,12,33
 2026-10-12,Halat,Roti Keju,25,15,10
 2026-10-12,Halat,Roti Abon Sapi,20,18,2
@@ -41,18 +167,3 @@ Tanggal,Cabang,Nama Roti,Dikirim,Terjual,Sisa
 2026-10-13,Krakatau,Roti Kopi,35,20,15
 2026-10-13,Krakatau,Bolu Gulung Nanas,15,15,0
 2026-10-13,Krakatau,Bika Ambon,20,14,6
-2026-10-20,Ayahanda,Roti Sosis Pedas,45,12,33
-2026-10-20,Ayahanda,Tart Chocolate Sedang,25,15,10
-2026-10-20,Ayahanda,Roti Abon Roll Sapi,20,18,2
-2026-10-20,Ayahanda,Donut Isi Coklat,15,15,0
-2026-10-20,Ayahanda,Bolu Gulung Chiffon,35,15,20
-2026-10-20,Sei Batanghari,Roti Kelapa Coklat,35,15,20
-2026-10-20,Sei Batanghari,Bfr Ganache Chocolate Coat Mini,20,14,6
-2026-10-20,Sei Batanghari,Roti Abon Roll Sapi,35,10,25
-2026-10-20,Sei Batanghari,Donat Bomboloni,20,10,10
-2026-10-20,Sei Batanghari,Red Velvet Slice,50,12,38
-2026-10-20,Krakatau,Roti Sosis Pedas,40,12,28
-2026-10-20,Krakatau,Tart Chocolate Sedang,30,12,18
-2026-10-20,Krakatau,Roti Kelapa Coklat,20,15,5
-2026-10-20,Krakatau,Donut Isi Coklat,15,12,3
-2026-10-20,Krakatau,Bolu Gulung Chiffon,30,15,15
