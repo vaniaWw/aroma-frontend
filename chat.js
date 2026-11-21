@@ -5,18 +5,17 @@
  */
 
 const CFG = window.AROMA_CONFIG || {};
-const STOK_CSV_PATH       = CFG.STOK_CSV_PATH       || "stok_aroma.txt";
-const TIMEOUT_MS          = CFG.TIMEOUT_MS          || 60000;
-
+const STOK_CSV_PATH = CFG.STOK_CSV_PATH || "stok_aroma.txt";
+const TIMEOUT_MS = CFG.TIMEOUT_MS || 60000;
 
 /* ------------------------------------------------------------------ */
 /*  DOM References                                                      */
 /* ------------------------------------------------------------------ */
 const chatMessages = document.getElementById("chatMessages");
-const chatInput    = document.getElementById("chatInput");
-const sendBtn      = document.getElementById("sendBtn");
-const statusDot    = document.getElementById("statusDot");
-const statusText   = document.getElementById("statusText");
+const chatInput = document.getElementById("chatInput");
+const sendBtn = document.getElementById("sendBtn");
+const statusDot = document.getElementById("statusDot");
+const statusText = document.getElementById("statusText");
 
 /* ------------------------------------------------------------------ */
 /*  Helpers                                                             */
@@ -81,8 +80,8 @@ function scrollToBottom() {
 }
 
 function setStatus(online) {
-  if (statusDot)  statusDot.style.background = online ? "#22c55e" : "#dc2626";
-  if (statusText) statusText.textContent     = online ? "Online"  : "Offline – server AI tidak terhubung";
+  if (statusDot) statusDot.style.background = online ? "#22c55e" : "#dc2626";
+  if (statusText) statusText.textContent = online ? "Online" : "Offline – server AI tidak terhubung";
 }
 
 function formatBotText(raw) {
@@ -93,7 +92,7 @@ function formatBotText(raw) {
     .replace(/^(?:-|\*) (.*)$/gm, "<li>$1</li>")
     .replace(/\n/g, "<br>");
 
-  text = text.replace(/(?:<li>.*?<\/li>(?:<br>)*)+/g, match => {
+  text = text.replace(/(?:<li>.*?<\/li>(?:<br>)*)+/g, (match) => {
     const cleanList = match.replace(/<br>/g, "");
     return `<ul style="margin-top: 8px; margin-bottom: 8px; padding-left: 20px;">${cleanList}</ul>`;
   });
@@ -113,18 +112,20 @@ async function loadStokData() {
     const res = await fetch(STOK_CSV_PATH);
     if (!res.ok) throw new Error(`Gagal memuat ${STOK_CSV_PATH}: HTTP ${res.status}`);
 
-    const raw  = await res.text();
-    const rows = raw.trim().split(/\r?\n/).map(r => r.trim()).filter(Boolean);
+    const raw = await res.text();
+    const rows = raw
+      .trim()
+      .split(/\r?\n/)
+      .map((r) => r.trim())
+      .filter(Boolean);
 
-    const parsed = rows.map(r => r.split(",").map(c => c.trim()));
-    const cols   = parsed[0].length;
+    const parsed = rows.map((r) => r.split(",").map((c) => c.trim()));
+    const cols = parsed[0].length;
 
-    const widths = Array.from({ length: cols }, (_, i) =>
-      Math.max(...parsed.map(r => (r[i] || "").length))
-    );
+    const widths = Array.from({ length: cols }, (_, i) => Math.max(...parsed.map((r) => (r[i] || "").length)));
 
     const pad = (str, w) => String(str || "").padEnd(w);
-    const sep = widths.map(w => "-".repeat(w)).join("-+-");
+    const sep = widths.map((w) => "-".repeat(w)).join("-+-");
 
     const tableLines = parsed.map((r, idx) => {
       const line = r.map((c, i) => pad(c, widths[i])).join(" | ");
@@ -136,9 +137,33 @@ async function loadStokData() {
     parsed.slice(1).forEach(([tgl, cab]) => {
       if (tgl && cab && (!latest[cab] || tgl > latest[cab])) latest[cab] = tgl;
     });
-    const info = Object.entries(latest).sort().map(([c, t]) => `${c} = ${t}`).join("; ");
+    const info = Object.entries(latest)
+      .sort()
+      .map(([c, t]) => `${c} = ${t}`)
+      .join("; ");
 
-    _stokCache = tableLines.join("\n") + "\n\nTANGGAL DATA TERBARU PER CABANG: " + info;
+    // Rata-rata terjual per hari tiap cabang+produk: dihitung di sini supaya AI tinggal membaca, tidak menghitung sendiri
+    const grup = {};
+    const semuaTanggal = new Set();
+    parsed.slice(1).forEach(([tgl, cab, prod, , terjual, sisa]) => {
+      if (!tgl || !cab || !prod) return;
+      semuaTanggal.add(tgl);
+      (grup[cab + "|" + prod] = grup[cab + "|" + prod] || []).push({ tgl, terjual: Number(terjual) || 0, sisa: Number(sisa) || 0 });
+    });
+    const urutTanggal = [...semuaTanggal].sort();
+    const barisRata = Object.keys(grup)
+      .sort()
+      .map((k) => {
+        const [cab, prod] = k.split("|");
+        const arr = grup[k].sort((a, b) => a.tgl.localeCompare(b.tgl));
+        const rata = Math.round(arr.reduce((t, r) => t + r.terjual, 0) / arr.length);
+        const habis = arr.filter((r) => r.sisa === 0).length;
+        const akhir = arr[arr.length - 1];
+        return `${cab} | ${prod} | rata-rata terjual ${rata}/hari | habis ${habis} dari ${arr.length} hari | sisa terakhir ${akhir.sisa} (${akhir.tgl})`;
+      });
+    const blokRata = `RATA-RATA TERJUAL PER HARI (sudah dihitung dari ${urutTanggal.length} hari data, ` + `${urutTanggal[0]} s/d ${urutTanggal[urutTanggal.length - 1]}; jangan dihitung ulang):\n` + barisRata.join("\n");
+
+    _stokCache = tableLines.join("\n") + "\n\nTANGGAL DATA TERBARU PER CABANG: " + info + "\n\n" + blokRata;
     return _stokCache;
   } catch (err) {
     console.warn("[StokLoader]", err.message);
@@ -151,8 +176,6 @@ async function loadStokData() {
 /*  Langflow API Call                                                   */
 /* ------------------------------------------------------------------ */
 async function callLangflow(userMessage) {
-
-
   const dataStok = await loadStokData();
 
   const controller = new AbortController();
@@ -164,7 +187,7 @@ async function callLangflow(userMessage) {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ question: userMessage, stock: dataStok }),
-      signal: controller.signal
+      signal: controller.signal,
     });
   } finally {
     clearTimeout(timer);
@@ -172,7 +195,11 @@ async function callLangflow(userMessage) {
 
   if (!response.ok) {
     let msg = "";
-    try { msg = (await response.json()).error || ""; } catch { /* abaikan */ }
+    try {
+      msg = (await response.json()).error || "";
+    } catch {
+      /* abaikan */
+    }
     throw new Error(msg || `HTTP ${response.status}`);
   }
 
@@ -217,11 +244,7 @@ async function sendMessage() {
     setStatus(true);
   } catch (err) {
     removeTyping();
-    appendMessage(
-      "bot",
-      `⚠️ Gagal menghubungi server AI.<br><small style="opacity:.7">${escapeHtml(friendlyError(err))}</small>` +
-        `<br><button type="button" class="retry-btn"><i class="bi bi-arrow-clockwise me-1"></i>Coba lagi</button>`
-    );
+    appendMessage("bot", `⚠️ Gagal menghubungi server AI.<br><small style="opacity:.7">${escapeHtml(friendlyError(err))}</small>` + `<br><button type="button" class="retry-btn"><i class="bi bi-arrow-clockwise me-1"></i>Coba lagi</button>`);
     setStatus(false);
     console.error("[Langflow Error]", err);
   } finally {
@@ -273,11 +296,7 @@ window.addEventListener("DOMContentLoaded", () => {
   if (chatMessages && chatMessages.children.length === 0) {
     setTimeout(() => {
       if (chatMessages.children.length > 0) return;
-      appendMessage(
-        "bot",
-        "👋 Halo! Saya <strong>Aroma AI</strong>, asisten inventaris pintar Aroma Bakery.<br>" +
-          "Tanyakan apa saja tentang stok roti, rekomendasi restok, atau laporan cabang. 🍞"
-      );
+      appendMessage("bot", "👋 Halo! Saya <strong>Aroma AI</strong>, asisten inventaris pintar Aroma Bakery.<br>" + "Tanyakan apa saja tentang stok roti, rekomendasi restok, atau laporan cabang. 🍞");
     }, 600);
   }
 });
