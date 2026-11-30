@@ -58,6 +58,22 @@
         <p class="aksi-foot">Dihitung dengan aturan sederhana dari data stok (kritis &lt; 10, target aman 15, diskon bila sisa ≥ 40% dari kiriman). Keputusan akhir tetap di tangan manajer.</p>
       </div>
 
+
+      <div class="dcard" id="dailyDataCard">
+        <span class="dlabel">Update data stok harian</span>
+        <p class="sec-sub">Tambah atau perbarui data per tanggal, cabang, dan produk. Data yang disimpan di browser ini akan dipakai ulang saat dashboard dibuka pada browser yang sama.</p>
+        <form id="dailyDataForm" class="row g-3">
+          <div class="col-12 col-sm-6"><label class="form-label" for="entryDate">Tanggal</label><input class="form-control fsel" id="entryDate" type="date" required></div>
+          <div class="col-12 col-sm-6"><label class="form-label" for="entryBranch">Cabang</label><input class="form-control fsel" id="entryBranch" list="branchSuggestions" placeholder="Nama cabang" required><datalist id="branchSuggestions"></datalist></div>
+          <div class="col-12"><label class="form-label" for="entryProduct">Produk</label><input class="form-control fsel" id="entryProduct" list="productSuggestions" placeholder="Nama produk" required><datalist id="productSuggestions"></datalist></div>
+          <div class="col-12 col-sm-4"><label class="form-label" for="entrySent">Dikirim / stok awal</label><input class="form-control fsel" id="entrySent" type="number" min="0" required></div>
+          <div class="col-12 col-sm-4"><label class="form-label" for="entrySold">Terjual</label><input class="form-control fsel" id="entrySold" type="number" min="0" required></div>
+          <div class="col-12 col-sm-4"><label class="form-label" for="entryStock">Stok tersisa</label><input class="form-control fsel" id="entryStock" type="number" min="0" required></div>
+          <div class="col-12 d-flex flex-wrap gap-2"><button class="btn btn-primary" type="submit"><i class="bi bi-save me-1"></i>Simpan data</button><button class="mini-btn" type="button" id="exportDataBtn"><i class="bi bi-download me-1"></i>Export CSV</button><button class="mini-btn" type="button" id="resetLocalDataBtn" title="Reset ke file stok awal"><i class="bi bi-arrow-counterclockwise me-1"></i>Reset lokal</button><label class="mini-btn mb-0" for="csvUpload"><i class="bi bi-upload me-1"></i>Import CSV</label><input id="csvUpload" type="file" accept=".csv,.txt" hidden></div>
+          <div class="col-12"><div id="dataUpdateMessage" class="sec-sub mb-0" role="status"></div></div>
+        </form>
+        <p class="aksi-foot mt-3 mb-0">Import CSV memakai kolom: tanggal,cabang,produk,dikirim,terjual,stok. Penyimpanan bersifat lokal pada browser/perangkat ini (localStorage), belum tersinkron antaradmin atau perangkat.</p>
+      </div>
       <div class="dcard">
         <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
           <span class="dlabel mb-0">Tabel stok</span>
@@ -174,6 +190,7 @@
   const BULAN = ["Jan","Feb","Mar","Apr","Mei","Jun","Jul","Agu","Sep","Okt","Nov","Des"];
 
   let _inventory = null;
+  const STORAGE_KEY = "aroma_inventory_updates_v1";
   const $ = id => document.getElementById(id);
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c =>
     ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -196,6 +213,14 @@
         return { tanggal, cabang, produk, dikirim: +dikirim, terjual: +terjual, stok: +stok };
       }).filter(r => r.tanggal && r.cabang && r.produk && !Number.isNaN(r.stok));
 
+      // Gabungkan update lokal; data key yang sama (tanggal+cabang+produk) ditimpa.
+      const stored = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+      stored.forEach(update => {
+        const key = r => `${r.tanggal}|${r.cabang}|${r.produk}`;
+        const idx = _inventory.findIndex(r => key(r) === key(update));
+        if (idx >= 0) _inventory[idx] = update;
+        else _inventory.push(update);
+      });
       return _inventory;
     } catch (err) {
       console.error(err);
@@ -407,6 +432,75 @@
       return `<tr><td>${esc(name)}</td><td style="text-align:right">${a}</td><td style="text-align:right">${b}</td><td style="text-align:right"><strong>${label}</strong></td></tr>`;
     }).join("") : '<tr><td colspan="4" style="text-align:center;padding:1rem">Tidak ada data.</td></tr>';
   }
+
+
+  function saveUpdates() {
+    // Simpan seluruh data yang sudah dimodifikasi sebagai dataset override browser lokal.
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(_inventory));
+  }
+  function refreshDateAndBranchSelectors(selectedDate) {
+    const dates = [...new Set(_inventory.map(r => r.tanggal))].sort().reverse();
+    const current = selectedDate && dates.includes(selectedDate) ? selectedDate : dates[0];
+    $("filterTanggal").innerHTML = dates.map((t,i)=>`<option value="${esc(t)}">${fmtTanggal(t)}${i===0?" (terbaru)":""}</option>`).join("");
+    $("filterTanggal").value = current;
+    fillCabang(current, $("filterCabang").value);
+    render();
+    refreshSuggestions();
+  }
+  function refreshSuggestions() {
+    $("branchSuggestions").innerHTML = [...new Set(_inventory.map(r=>r.cabang))].sort().map(c=>`<option value="${esc(c)}"></option>`).join("");
+    $("productSuggestions").innerHTML = [...new Set(_inventory.map(r=>r.produk))].sort().map(c=>`<option value="${esc(c)}"></option>`).join("");
+  }
+  $("dailyDataForm").addEventListener("submit", e => {
+    e.preventDefault();
+    const row = {
+      tanggal: $("entryDate").value, cabang: $("entryBranch").value.trim(),
+      produk: $("entryProduct").value.trim(), dikirim: Number($("entrySent").value),
+      terjual: Number($("entrySold").value), stok: Number($("entryStock").value)
+    };
+    if (!row.tanggal || !row.cabang || !row.produk || [row.dikirim,row.terjual,row.stok].some(v=>!Number.isFinite(v)||v<0)) {
+      $("dataUpdateMessage").textContent = "Isi semua data dengan angka non-negatif.";
+      return;
+    }
+    const idx = _inventory.findIndex(r=>r.tanggal===row.tanggal&&r.cabang===row.cabang&&r.produk===row.produk);
+    if (idx>=0) _inventory[idx]=row; else _inventory.push(row);
+    saveUpdates();
+    $("dataUpdateMessage").textContent = "Data tersimpan. Data dengan tanggal/cabang/produk sama akan diperbarui, bukan diduplikasi.";
+    refreshDateAndBranchSelectors(row.tanggal);
+    $("entrySent").value = $("entrySold").value = $("entryStock").value = "";
+  });
+  $("csvUpload").addEventListener("change", async e => {
+    const file=e.target.files[0]; if(!file) return;
+    try {
+      const text=await file.text();
+      const lines=text.trim().split(/\\r?\\n/).map(x=>x.trim()).filter(Boolean);
+      const header=lines.shift().toLowerCase().replace(/\\s/g,"");
+      if(!header.includes("tanggal") || !header.includes("cabang") || !header.includes("produk")) throw new Error("Header CSV tidak sesuai.");
+      let count=0;
+      lines.forEach(line=>{
+        const [tanggal,cabang,produk,dikirim,terjual,stok]=line.split(",").map(x=>x.trim());
+        const row={tanggal,cabang,produk,dikirim:Number(dikirim),terjual:Number(terjual),stok:Number(stok)};
+        if(row.tanggal&&row.cabang&&row.produk&&[row.dikirim,row.terjual,row.stok].every(v=>Number.isFinite(v)&&v>=0)){
+          const idx=_inventory.findIndex(r=>r.tanggal===row.tanggal&&r.cabang===row.cabang&&r.produk===row.produk);
+          if(idx>=0)_inventory[idx]=row;else _inventory.push(row);count++;
+        }
+      });
+      saveUpdates();refreshDateAndBranchSelectors();$("dataUpdateMessage").textContent=`Import selesai: ${count} baris ditambahkan/diperbarui.`;
+    }catch(err){$("dataUpdateMessage").textContent="Import gagal: "+err.message;}
+    e.target.value="";
+  });
+  $("resetLocalDataBtn").addEventListener("click", async ()=>{
+    if(!confirm("Reset semua perubahan lokal dan muat kembali data dari file stok awal?")) return;
+    localStorage.removeItem(STORAGE_KEY); _inventory=null;
+    const data=await loadInventoryFromCSV();
+    if(data){refreshDateAndBranchSelectors();$("dataUpdateMessage").textContent="Perubahan lokal direset ke file data awal.";}
+  });
+
+  $("exportDataBtn").addEventListener("click",()=>{
+    const csv="tanggal,cabang,produk,dikirim,terjual,stok\\n"+_inventory.map(r=>[r.tanggal,r.cabang,r.produk,r.dikirim,r.terjual,r.stok].join(",")).join("\\n");
+    const blob=new Blob([csv],{type:"text/csv;charset=utf-8"});
+    const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="stok_aroma_updated.csv";a.click();URL.revokeObjectURL(a.href);
+  });
 
   function render() {
     const tanggal = $("filterTanggal").value;
