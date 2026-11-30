@@ -75,6 +75,33 @@
       </div>
 
       <!-- AI-style transparent restock recommendation (rule-based from historical sales) -->
+
+
+
+
+      <div class="dcard" id="trendCard">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+          <span class="dlabel mb-0">Tren penjualan</span>
+          <span class="tag"><i class="bi bi-bar-chart-line me-1"></i>Perbandingan data</span>
+        </div>
+        <p id="trendCaption" class="sec-sub mb-3"></p>
+        <div class="inv-table-wrap">
+          <table class="inv-table">
+            <thead><tr><th>Produk</th><th style="text-align:right">Periode sebelumnya</th><th style="text-align:right">Tanggal dipilih</th><th style="text-align:right">Perubahan</th></tr></thead>
+            <tbody id="trendBody"></tbody>
+          </table>
+        </div>
+        <p class="aksi-foot mt-3 mb-0">Membandingkan penjualan dengan tanggal data sebelumnya yang tersedia. Perubahan ini menunjukkan perbandingan historis, bukan prediksi.</p>
+      </div>
+      <div class="dcard" id="dailySummaryCard">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+          <span class="dlabel mb-0">Ringkasan operasional</span>
+          <span class="tag"><i class="bi bi-stars me-1"></i>Ringkasan otomatis</span>
+        </div>
+        <div id="dailySummaryBody" class="sec-sub mb-0"></div>
+        <p class="aksi-foot mt-3 mb-0">Ringkasan dibuat dari data stok dan penjualan pada tanggal serta cabang yang dipilih. Ini analisis berbasis aturan/data, bukan output model AI generatif.</p>
+      </div>
+
       <div class="dcard" id="restockCard">
         <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
           <span class="dlabel mb-0">Rekomendasi produksi / restok</span>
@@ -335,6 +362,52 @@
       '<tr><td colspan="5" style="text-align:center;padding:1rem">Tidak ada rekomendasi tambahan untuk tanggal/filter ini.</td></tr>';
   }
 
+  function renderDailySummary(rows, tanggal, cabang) {
+    const habis = rows.filter(r => r.stok === 0);
+    const kritis = rows.filter(r => r.stok > 0 && r.stok < STOK_KRITIS);
+    const totalTerjual = rows.reduce((s, r) => s + r.terjual, 0);
+    const totalStok = rows.reduce((s, r) => s + r.stok, 0);
+    const labelCabang = cabang === "all" ? "seluruh cabang" : "Cabang " + cabang;
+    const urgent = [...habis, ...kritis].sort((a,b) => a.stok-b.stok).slice(0,3);
+    let intro = rows.length
+      ? `Pada ${fmtTanggal(tanggal)} untuk ${labelCabang}, tercatat <b>${rows.length} item produk-cabang</b>, total stok tersisa <b>${totalStok} unit</b>, dan penjualan <b>${totalTerjual} unit</b> pada data hari tersebut.`
+      : "Tidak ada data untuk filter ini.";
+    let status = rows.length
+      ? `<p>${habis.length ? `<b>${habis.length} item stok habis</b>` : "Tidak ada stok habis"}; ${kritis.length ? `<b>${kritis.length} item stok kritis</b>` : "tidak ada stok kritis"}.</p>`
+      : "";
+    let action = urgent.length
+      ? `<p class="mb-1"><b>Prioritas pengecekan:</b></p><ul>${urgent.map(r=>`<li>${esc(r.produk)} — ${esc(r.cabang)}: ${r.stok===0 ? "stok habis" : `tersisa ${r.stok} unit`}</li>`).join("")}</ul><p>Periksa rekomendasi produksi/restok dan saran aksi sebelum mengambil keputusan.</p>`
+      : (rows.length ? "<p>Stok tidak menunjukkan item kritis atau habis pada filter ini. Tetap pantau penjualan dan stok harian.</p>" : "");
+    $("dailySummaryBody").innerHTML = intro + status + action;
+  }
+
+  function renderTrend(tanggal, cabangFilter) {
+    const dateList = [...new Set(_inventory.map(r => r.tanggal))].sort();
+    const idx = dateList.indexOf(tanggal);
+    const prevDate = idx > 0 ? dateList[idx-1] : null;
+    $("trendCaption").textContent = prevDate
+      ? `Perbandingan ${fmtTanggal(prevDate)} dengan ${fmtTanggal(tanggal)}${cabangFilter === "all" ? " · semua cabang" : " · " + cabangFilter}.`
+      : "Belum tersedia tanggal data sebelumnya untuk dibandingkan.";
+    if (!prevDate) {
+      $("trendBody").innerHTML = '<tr><td colspan="4" style="text-align:center;padding:1rem">Data pembanding belum tersedia.</td></tr>';
+      return;
+    }
+    const sumByProduct = date => {
+      const filtered = _inventory.filter(r => r.tanggal === date &&
+        (cabangFilter === "all" || r.cabang === cabangFilter));
+      const totals = {};
+      filtered.forEach(r => totals[r.produk] = (totals[r.produk] || 0) + r.terjual);
+      return totals;
+    };
+    const prev = sumByProduct(prevDate), curr = sumByProduct(tanggal);
+    const names = [...new Set([...Object.keys(prev), ...Object.keys(curr)])].sort();
+    $("trendBody").innerHTML = names.length ? names.map(name => {
+      const a = prev[name] || 0, b = curr[name] || 0, delta = b-a;
+      const label = delta > 0 ? `+${delta} unit` : `${delta} unit`;
+      return `<tr><td>${esc(name)}</td><td style="text-align:right">${a}</td><td style="text-align:right">${b}</td><td style="text-align:right"><strong>${label}</strong></td></tr>`;
+    }).join("") : '<tr><td colspan="4" style="text-align:center;padding:1rem">Tidak ada data.</td></tr>';
+  }
+
   function render() {
     const tanggal = $("filterTanggal").value;
     const cabang  = $("filterCabang").value;
@@ -349,6 +422,8 @@
     setStats(rows);
     renderAksi(tanggal);
     renderRestock(tanggal, cabang);
+    renderDailySummary(rows, tanggal, cabang);
+    renderTrend(tanggal, cabang);
 
     if (rows.length === 0) {
       showMessage("Tidak ada data untuk pilihan ini.");
