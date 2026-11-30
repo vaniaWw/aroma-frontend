@@ -74,6 +74,22 @@
         </div>
       </div>
 
+      <!-- AI-style transparent restock recommendation (rule-based from historical sales) -->
+      <div class="dcard" id="restockCard">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+          <span class="dlabel mb-0">Rekomendasi produksi / restok</span>
+          <span class="tag mb-0"><i class="bi bi-graph-up-arrow me-1"></i>Berbasis data penjualan</span>
+        </div>
+        <p class="sec-sub mb-3">Estimasi kebutuhan untuk menjaga stok selama 2 hari, menggunakan rata-rata penjualan pada data yang tersedia.</p>
+        <div class="inv-table-wrap">
+          <table class="inv-table">
+            <thead><tr><th>Cabang</th><th>Produk</th><th style="text-align:right">Rata-rata/hari</th><th style="text-align:right">Sisa</th><th style="text-align:right">Saran jumlah</th></tr></thead>
+            <tbody id="restockBody"></tbody>
+          </table>
+        </div>
+        <p class="aksi-foot mt-3 mb-0">Perhitungan transparan: target = rata-rata penjualan × 2 hari; saran = target − stok tersisa (minimum 0). Ini estimasi berbasis data, bukan prediksi machine learning. Admin tetap menentukan produksi.</p>
+      </div>
+
     </div>
 
     <div class="col-12 col-xl-6 chat-sticky">
@@ -297,6 +313,28 @@
     });
   }
 
+  function renderRestock(tanggal, cabangFilter) {
+    const rowsOnDate = _inventory.filter(r => r.tanggal === tanggal &&
+      (cabangFilter === "all" || r.cabang === cabangFilter));
+    const result = rowsOnDate.map(r => {
+      // Historis penjualan produk di cabang yang sama sampai tanggal terpilih.
+      const hist = _inventory.filter(h => h.cabang === r.cabang && h.produk === r.produk && h.tanggal <= tanggal);
+      const avg = hist.length ? hist.reduce((sum, h) => sum + h.terjual, 0) / hist.length : 0;
+      const target = Math.ceil(avg * 2);
+      const qty = Math.max(0, target - r.stok);
+      return {...r, avg, target, qty};
+    }).filter(r => r.qty > 0).sort((a,b) => b.qty - a.qty || a.stok - b.stok);
+
+    $("restockBody").innerHTML = result.length ? result.map(r => `
+      <tr>
+        <td>${esc(r.cabang)}</td><td>${esc(r.produk)}</td>
+        <td style="text-align:right">${r.avg.toFixed(1)}</td>
+        <td style="text-align:right">${r.stok}</td>
+        <td style="text-align:right"><strong>${r.qty} unit</strong></td>
+      </tr>`).join("") :
+      '<tr><td colspan="5" style="text-align:center;padding:1rem">Tidak ada rekomendasi tambahan untuk tanggal/filter ini.</td></tr>';
+  }
+
   function render() {
     const tanggal = $("filterTanggal").value;
     const cabang  = $("filterCabang").value;
@@ -310,6 +348,7 @@
       `Ringkasan stok · ${fmtTanggal(tanggal)} · ${cabang === "all" ? "Semua cabang" : "Cabang " + cabang}`;
     setStats(rows);
     renderAksi(tanggal);
+    renderRestock(tanggal, cabang);
 
     if (rows.length === 0) {
       showMessage("Tidak ada data untuk pilihan ini.");
