@@ -473,8 +473,8 @@
     const file=e.target.files[0]; if(!file) return;
     try {
       const text=await file.text();
-      const lines=text.trim().split(/\\r?\\n/).map(x=>x.trim()).filter(Boolean);
-      const header=lines.shift().toLowerCase().replace(/\\s/g,"");
+      const lines=text.trim().split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
+      const header=lines.shift().toLowerCase().replace(/\s/g,"");
       if(!header.includes("tanggal") || !header.includes("cabang") || !header.includes("produk")) throw new Error("Header CSV tidak sesuai.");
       let count=0;
       lines.forEach(line=>{
